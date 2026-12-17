@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Sign In — Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-stage {
+    min-height: calc(100vh - 180px);
+    display: grid;
+    place-items: center;
+    perspective: 1400px;
+    padding: 1.5rem 0;
+  }
+
+  .auth-card-3d {
+    width: 100%;
+    max-width: 460px;
+    padding: 2.4rem 2.2rem;
+    position: relative;
+    border-radius: 24px;
+    background: linear-gradient(155deg, rgba(20, 22, 42, 0.86), rgba(9, 10, 20, 0.92));
+    border: 1px solid rgba(245, 197, 66, 0.32);
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.72),
+      0 0 45px rgba(0, 229, 255, 0.14);
+    transform-style: preserve-3d;
+    transition: transform 0.18s ease-out;
+  }
+
+  .auth-card-3d::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 25px;
+    background: linear-gradient(120deg, #f5c542, #00e5ff, #ff2e93, #06d6a0, #f5c542);
+    background-size: 300% 300%;
+    z-index: -1;
+    opacity: 0.45;
+    filter: blur(10px);
+    animation: borderGlow 7s linear infinite;
+  }
+
+  @keyframes borderGlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .auth-eyebrow {
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 0.45rem;
+    transform: translateZ(24px);
+  }
+
+  .auth-heading {
+    font-family: 'Cinzel', serif;
+    font-size: 1.9rem;
+    font-weight: 900;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(90deg, #fff8dc, #f5c542, #00e5ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transform: translateZ(28px);
+  }
+
+  .auth-sub {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-bottom: 1.7rem;
+    line-height: 1.5;
+  }
+
+  .field-group {
+    margin-bottom: 1.2rem;
+    transform: translateZ(18px);
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #dbe2f8;
+    margin-bottom: 0.45rem;
+    letter-spacing: 0.04em;
+  }
+
+  .field-input {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(5, 6, 14, 0.72);
+    color: #fff;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .field-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.2);
+  }
+
+  .submit-btn {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.95rem;
+    font-size: 1rem;
+    transform: translateZ(24px);
+  }
+
+  .auth-footer {
+    margin-top: 1.45rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .auth-footer a {
+    color: var(--gold);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .auth-footer a:hover {
+    text-decoration: underline;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-stage">
+  <div class="auth-card-3d" id="tiltCard">
+    <div class="auth-eyebrow">VIP Member Access</div>
+    <h1 class="auth-heading">Sign In to Cinema</h1>
+    <p class="auth-sub">Log in to unlock our 3D Welcome Stage, browse live showtimes, and reserve luxury seats.</p>
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="field-group">
+        <label class="field-label" for="email">Email Address</label>
+        <input class="field-input" type="email" id="email" name="email" placeholder="you@example.com" required />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="password">Password</label>
+        <input class="field-input" type="password" id="password" name="password" placeholder="Enter your password" required />
+      </div>
+
+      <button type="submit" class="btn-primary submit-btn">
+        Enter Movie Magic &rarr;
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      New to Movie Magic? <a href="{{ url_for('register') }}">Create an account</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const card = document.getElementById('tiltCard');
+    if (!card) return;
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `rotateY(${x * 11}deg) rotateX(${y * -11}deg)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+  })();
+</script>
+{% endblock %}

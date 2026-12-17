@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Movie Magic — Cloud Cinema Experience{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #05050b;
+      --bg-panel: rgba(14, 15, 28, 0.72);
+      --border-glass: rgba(255, 255, 255, 0.12);
+      --gold: #f5c542;
+      --gold-deep: #d4941c;
+      --cyan: #00e5ff;
+      --magenta: #ff2e93;
+      --violet: #7b2cbf;
+      --emerald: #06d6a0;
+      --crimson: #e63946;
+      --text-main: #f8f9fc;
+      --text-muted: #9da4be;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-obsidian);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Ambient 3D WebGL / Canvas Backdrop */
+    #ambient-bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .aurora-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(123, 44, 191, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 22%, rgba(0, 229, 255, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(245, 197, 66, 0.14), transparent 50%);
+      animation: auroraShift 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraShift {
+      0% { filter: hue-rotate(0deg) saturate(1.1); }
+      50% { filter: hue-rotate(18deg) saturate(1.3); }
+      100% { filter: hue-rotate(-14deg) saturate(1.15); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Premium Glassmorphic Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 0.9rem 2rem;
+      background: rgba(7, 8, 17, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(245, 197, 66, 0.22);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+
+    .brand-orb {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: conic-gradient(from 45deg, var(--gold), var(--magenta), var(--cyan), var(--gold));
+      display: grid;
+      place-items: center;
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      color: #05050b;
+      font-size: 1.15rem;
+      box-shadow: 0 0 22px rgba(245, 197, 66, 0.48);
+      animation: orbSpin 8s linear infinite;
+    }
+
+    @keyframes orbSpin {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 0.12em;
+      background: linear-gradient(90deg, #fff6d1, var(--gold), var(--cyan), #ffd166);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerText 5s linear infinite;
+    }
+
+    @keyframes shimmerText {
+      to { background-position: 220% center; }
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.5rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      transition: all 0.25s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(245, 197, 66, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+    }
+
+    .cloud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .cloud-dot.local {
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.72rem 1.4rem;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.94rem;
+      text-decoration: none;
+      color: #080811;
+      background: linear-gradient(135deg, #ffe082, var(--gold), #ff9f1c);
+      box-shadow: 0 8px 26px rgba(245, 197, 66, 0.35);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 34px rgba(245, 197, 66, 0.55);
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.3rem;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      background: rgba(0, 229, 255, 0.08);
+      color: #e6fcff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 229, 255, 0.18);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 229, 255, 0.25);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3.5rem;
+      flex: 1;
+    }
+
+    .flash-stack {
+      max-width: 1280px;
+      width: 100%;
+      margin: 1rem auto 0;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .flash-msg {
+      padding: 0.85rem 1.15rem;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    .flash-success { background: rgba(6, 214, 160, 0.16); border-color: rgba(6, 214, 160, 0.45); color: #b8ffea; }
+    .flash-danger  { background: rgba(230, 57, 70, 0.18); border-color: rgba(230, 57, 70, 0.45); color: #ffd0d5; }
+    .flash-warning { background: rgba(245, 197, 66, 0.16); border-color: rgba(245, 197, 66, 0.45); color: #fff0bd; }
+    .flash-info    { background: rgba(0, 229, 255, 0.14); border-color: rgba(0, 229, 255, 0.45); color: #cffaff; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-card {
+      background: var(--bg-panel);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 1.35rem 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      background: rgba(5, 5, 12, 0.72);
+      backdrop-filter: blur(12px);
+    }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 0.8rem 1rem; }
+      .container { padding: 1.25rem 1rem 2.5rem; }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <canvas id="ambient-bg-canvas"></canvas>
+  <div class="aurora-overlay"></div>
+
+  <div class="app-shell">
+    <nav class="navbar">
+      <a href="{{ url_for('intro') }}" class="brand">
+        <div class="brand-orb">M</div>
+        <span class="brand-title">MOVIE MAGIC</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="{{ url_for('intro') }}" class="nav-link">3D Intro</a>
+        <a href="{{ url_for('movies') }}" class="nav-link">Movies</a>
+        {% if current_user %}
+          <a href="{{ url_for('welcome') }}" class="nav-link">3D Stage</a>
+          <a href="{{ url_for('my_bookings') }}" class="nav-link">My Tickets</a>
+          <span class="cloud-pill" title="AWS Cloud Status">
+            <span class="cloud-dot {% if not aws_connected %}local{% endif %}"></span>
+            {% if aws_connected %}AWS DynamoDB + SNS ({{ aws_region }}){% else %}Local Preview Mode{% endif %}
+          </span>
+          <a href="{{ url_for('logout') }}" class="btn-secondary">Sign Out ({{ current_user.full_name.split()[0] }})</a>
+        {% else %}
+          <span class="cloud-pill">
+            <span class="cloud-dot {% if not aws_connected %}local{% endif %}"></span>
+            {% if aws_connected %}AWS Cloud Ready{% else %}Local Preview{% endif %}
+          </span>
+          <a href="{{ url_for('login') }}" class="nav-link">Sign In</a>
+          <a href="{{ url_for('register') }}" class="btn-primary">Join Cinema</a>
+        {% endif %}
+      </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash-msg flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+      <strong>Movie Magic</strong> &bull; Cloud-Native Cinema Booking &bull; Powered by Python Flask, Boto3, Amazon DynamoDB, Amazon SNS, AWS IAM &amp; Amazon EC2
+    </footer>
+  </div>
+
+  <script>
+    // Real-time 3D perspective starfield & prismatic dust particles across all pages
+    (function () {
+      const canvas = document.getElementById('ambient-bg-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const palette = ['#f5c542', '#00e5ff', '#ff2e93', '#7b2cbf', '#06d6a0', '#ffffff'];
+      const stars = [];
+      const STAR_COUNT = 130;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      for (let i = 0; i < STAR_COUNT; i++) {
+        stars.push({
+          x: (Math.random() - 0.5) * 1800,
+          y: (Math.random() - 0.5) * 1100,
+          z: Math.random() * 1400 + 80,
+          color: palette[i % palette.length],
+          size: Math.random() * 2.2 + 0.8
+        });
+      }
+
+      let t = 0;
+      function animate() {
+        t += 0.014;
+        ctx.fillStyle = 'rgba(5, 5, 11, 0.28)';
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.z -= 2.2;
+          if (s.z <= 20) {
+            s.z = 1400;
+            s.x = (Math.random() - 0.5) * 1800;
+            s.y = (Math.random() - 0.5) * 1100;
+          }
+          const scale = 420 / s.z;
+          const sx = cx + s.x * scale;
+          const sy = cy + s.y * scale;
+          if (sx < -20 || sx > w + 20 || sy < -20 || sy > h + 20) continue;
+
+          const alpha = Math.min(1, (1400 - s.z) / 900);
+          ctx.beginPath();
+          ctx.fillStyle = s.color;
+          ctx.globalAlpha = alpha * 0.75;
+          ctx.arc(sx, sy, Math.max(0.6, s.size * scale * 0.6), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

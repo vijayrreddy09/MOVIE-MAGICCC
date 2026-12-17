@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to Cinema — Movie Magic 3D Theater Intro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #f5c542;
+      --cyan: #00e5ff;
+      --magenta: #ff2e93;
+      --emerald: #06d6a0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #030308;
+      color: #f8f9fc;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    #theater-stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Cinematic Vignette & Letterbox Frame */
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 45%, transparent 45%, rgba(2, 2, 8, 0.72) 100%),
+        linear-gradient(to bottom, rgba(2, 2, 8, 0.8) 0%, transparent 16%, transparent 82%, rgba(2, 2, 8, 0.92) 100%);
+    }
+
+    /* Top HUD */
+    .top-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+
+    .hud-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: conic-gradient(from 0deg, #f5c542, #ff2e93, #00e5ff, #06d6a0, #f5c542);
+      display: grid;
+      place-items: center;
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      color: #05050a;
+      font-size: 1.2rem;
+      box-shadow: 0 0 28px rgba(245, 197, 66, 0.6);
+      animation: spinHue 6s linear infinite;
+    }
+
+    @keyframes spinHue {
+      to { filter: hue-rotate(360deg); }
+    }
+
+    .hud-name {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      font-size: 1.15rem;
+      color: #fff5d6;
+      text-shadow: 0 0 20px rgba(245, 197, 66, 0.45);
+    }
+
+    .hud-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .prism-badge {
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(10, 12, 24, 0.68);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #d9e8ff;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      animation: pulseDot 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    /* Bottom Action Console */
+    .bottom-hud {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: min(94vw, 880px);
+      padding: 1.15rem 1.5rem;
+      border-radius: 22px;
+      background: rgba(8, 10, 22, 0.65);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(245, 197, 66, 0.28);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75), 0 0 40px rgba(0, 229, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      animation: hudReveal 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes hudReveal {
+      from { opacity: 0; transform: translate(-50%, 30px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .hud-copy h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, #fff6d1, #f5c542, #00e5ff, #ff2e93);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textFlow 4s linear infinite;
+    }
+
+    @keyframes textFlow {
+      to { background-position: 250% center; }
+    }
+
+    .hud-copy p {
+      font-size: 0.85rem;
+      color: #a8b2d1;
+      margin-top: 0.22rem;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-gold {
+      padding: 0.78rem 1.5rem;
+      border-radius: 13px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #07070e;
+      background: linear-gradient(135deg, #fff0a8, #f5c542, #ff9f1c);
+      box-shadow: 0 8px 28px rgba(245, 197, 66, 0.45);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 36px rgba(245, 197, 66, 0.65);
+    }
+
+    .btn-prism {
+      padding: 0.76rem 1.25rem;
+      border-radius: 13px;
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      background: rgba(0, 229, 255, 0.12);
+      color: #dffcff;
+      text-decoration: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.25s ease;
+    }
+
+    .btn-prism:hover {
+      background: rgba(0, 229, 255, 0.24);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(0, 229, 255, 0.28);
+    }
+
+    .btn-ghost {
+      padding: 0.76rem 1.05rem;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e4e8f7;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    @media (max-width: 680px) {
+      .top-hud { padding: 0.9rem 1rem; }
+      .bottom-hud { padding: 0.95rem 1.1rem; bottom: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="theater-stage"></div>
+  <div class="cinema-vignette"></div>
+
+  <header class="top-hud">
+    <a href="{{ url_for('movies') }}" class="hud-brand">
+      <div class="hud-logo">M</div>
+      <span class="hud-name">MOVIE MAGIC 3D</span>
+    </a>
+    <div class="hud-badges">
+      <span class="prism-badge"><span class="live-dot"></span>REAL-TIME 3D AUDITORIUM</span>
+      <span class="prism-badge">MOVE MOUSE TO PAN CAMERA</span>
+    </div>
+  </header>
+
+  <section class="bottom-hud">
+    <div class="hud-copy">
+      <h2>WELCOME TO CINEMA &bull; GRAND 3D PREMIERE</h2>
+      <p>Move cursor to explore the 3D theater, or step inside to browse movies and reserve seats.</p>
+    </div>
+    <div class="hud-actions">
+      <button type="button" id="replayBtn" class="btn-ghost">Replay Curtains</button>
+      {% if current_user %}
+        <a href="{{ url_for('welcome') }}" class="btn-prism">3D Welcome Stage</a>
+        <a href="{{ url_for('movies') }}" class="btn-gold">Explore Movies &rarr;</a>
+      {% else %}
+        <a href="{{ url_for('movies') }}" class="btn-prism">Browse Movies</a>
+        <a href="{{ url_for('login') }}" class="btn-gold">Sign In / Enter &rarr;</a>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Three.js CDN for full hardware-accelerated WebGL 3D Theater -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    (function () {
+      const container = document.getElementById('theater-stage');
+
+      // Shared dynamic 2D texture generator for the curved 3D cinema screen:
+      // Every frame produces unique chromatic aurora + prism + "WELCOME TO CINEMA" visuals!
+      const screenCanvas = document.createElement('canvas');
+      screenCanvas.width = 1280;
+      screenCanvas.height = 640;
+      const sctx = screenCanvas.getContext('2d');
+
+      function drawCinemaScreenFrame(timeSec) {
+        const w = screenCanvas.width;
+        const h = screenCanvas.height;
+
+        // Dynamic shifting obsidian + jewel-tone base gradient
+        const hue1 = (timeSec * 36) % 360;
+        const hue2 = (hue1 + 78) % 360;
+        const hue3 = (hue1 + 195) % 360;
+
+        const bg = sctx.createLinearGradient(
+          w * (0.5 + 0.4 * Math.cos(timeSec * 0.6)),
+          0,
+          w * (0.5 + 0.4 * Math.sin(timeSec * 0.5)),
+          h
+        );
+        bg.addColorStop(0, `hsl(${hue1}, 78%, 11%)`);
+        bg.addColorStop(0.45, `hsl(${hue2}, 84%, 15%)`);
+        bg.addColorStop(1, `hsl(${hue3}, 80%, 9%)`);
+        sctx.fillStyle = bg;
+        sctx.fillRect(0, 0, w, h);
+
+        // Moving prism light ribbons (unique every frame)
+        for (let i = 0; i < 6; i++) {
+          const waveY = h * (0.2 + 0.12 * i) + Math.sin(timeSec * 1.4 + i * 1.1) * 48;
+          const grad = sctx.createLinearGradient(0, waveY - 50, w, waveY + 50);
+          const ribbonHue = (hue1 + i * 48 + timeSec * 40) % 360;
+          grad.addColorStop(0, 'rgba(0,0,0,0)');
+          grad.addColorStop(0.35, `hsla(${ribbonHue}, 95%, 62%, 0.24)`);
+          grad.addColorStop(0.65, `hsla(${(ribbonHue + 55) % 360}, 95%, 65%, 0.28)`);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+          sctx.beginPath();
+          sctx.moveTo(0, waveY);
+          for (let x = 0; x <= w; x += 40) {
+            const yOffset = Math.sin(x * 0.008 + timeSec * (1.2 + i * 0.15) + i) * 34;
+            sctx.lineTo(x, waveY + yOffset);
+          }
+          sctx.lineWidth = 42;
+          sctx.strokeStyle = grad;
+          sctx.stroke();
+        }
+
+        // Orbiting luminous energy rings behind title
+        const cx = w / 2;
+        const cy = h / 2;
+        for (let r = 0; r < 3; r++) {
+          const radius = 145 + r * 52 + Math.sin(timeSec * 2 + r) * 10;
+          sctx.save();
+          sctx.translate(cx, cy);
+          sctx.rotate(timeSec * (0.35 + r * 0.2) * (r % 2 === 0 ? 1 : -1));
+          sctx.beginPath();
+          sctx.ellipse(0, 0, radius * 1.85, radius * 0.72, 0, 0, Math.PI * 1.55);
+          sctx.strokeStyle = `hsla(${(hue1 + r * 95) % 360}, 95%, 66%, 0.55)`;
+          sctx.lineWidth = 4;
+          sctx.stroke();
+          sctx.restore();
+        }
+
+        // Sparkling lens-flare stars on screen
+        for (let k = 0; k < 28; k++) {
+          const sx = ((k * 173 + timeSec * 55) % (w - 80)) + 40;
+          const sy = ((k * 97 + Math.sin(timeSec + k) * 40 + h) % (h - 60)) + 30;
+          const alpha = 0.35 + 0.55 * Math.abs(Math.sin(timeSec * 2.5 + k));
+          sctx.fillStyle = `hsla(${(hue2 + k * 23) % 360}, 100%, 78%, ${alpha})`;
+          sctx.beginPath();
+          sctx.arc(sx, sy, 2.2 + (k % 3), 0, Math.PI * 2);
+          sctx.fill();
+        }
+
+        // Subtle top eyebrow text
+        sctx.textAlign = 'center';
+        sctx.textBaseline = 'middle';
+        sctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+        sctx.fillStyle = `hsla(${(hue1 + 45) % 360}, 95%, 80%, 0.92)`;
+        sctx.fillText('MOVIE MAGIC CLOUD THEATER PRESENTS', cx, cy - 112);
+
+        // Main Hero 3D Extruded Glow Text: WELCOME TO CINEMA
+        const titleGrad = sctx.createLinearGradient(cx - 420, cy - 40, cx + 420, cy + 40);
+        titleGrad.addColorStop(0, '#fff7d6');
+        titleGrad.addColorStop(0.28, '#f5c542');
+        titleGrad.addColorStop(0.55, '#00e5ff');
+        titleGrad.addColorStop(0.82, '#ff4ecd');
+        titleGrad.addColorStop(1, '#ffe082');
+
+        // Layered pseudo-3D extrusion shadow
+        sctx.font = '900 84px "Cinzel", Georgia, serif';
+        for (let depth = 8; depth >= 1; depth--) {
+          sctx.fillStyle = `rgba(12, 8, 28, ${0.14 * (10 - depth)})`;
+          sctx.fillText('WELCOME TO CINEMA', cx + depth * 1.4, cy + depth * 1.8);
+        }
+
+        sctx.shadowColor = `hsla(${(hue1 + 120) % 360}, 100%, 62%, 0.85)`;
+        sctx.shadowBlur = 32;
+        sctx.fillStyle = titleGrad;
+        sctx.fillText('WELCOME TO CINEMA', cx, cy);
+        sctx.shadowBlur = 0;
+
+        // Subtitle & glowing progress bar
+        sctx.font = '600 24px "Plus Jakarta Sans", sans-serif';
+        sctx.fillStyle = 'rgba(240, 246, 255, 0.88)';
+        sctx.fillText('ULTRA 3D DOLBY ATMOS  •  INSTANT CLOUD TICKETING', cx, cy + 96);
+
+        // Animated gold neon border around screen
+        const borderGrad = sctx.createLinearGradient(0, 0, w, h);
+        borderGrad.addColorStop(0, '#f5c542');
+        borderGrad.addColorStop(0.33, '#00e5ff');
+        borderGrad.addColorStop(0.66, '#ff2e93');
+        borderGrad.addColorStop(1, '#06d6a0');
+        sctx.strokeStyle = borderGrad;
+        sctx.lineWidth = 10;
+        sctx.strokeRect(14, 14, w - 28, h - 28);
+      }
+
+      // Check if Three.js loaded cleanly; otherwise run pure 3D Canvas Theater fallback
+      if (typeof window.THREE === 'undefined') {
+        runCanvas3DFallback();
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // FULL THREE.JS 3D AUDITORIUM SCENE
+      // -----------------------------------------------------------------------
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x030308);
+      scene.fog = new THREE.FogExp2(0x04040c, 0.022);
+
+      const camera = new THREE.PerspectiveCamera(
+        56,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        160
+      );
+      camera.position.set(0, 5.8, 30);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+      container.appendChild(renderer.domElement);
+
+      // Lights
+      const ambient = new THREE.AmbientLight(0x282442, 1.4);
+      scene.add(ambient);
+
+      const screenLight = new THREE.PointLight(0xf5c542, 9, 48, 1.4);
+      screenLight.position.set(0, 6.2, -11);
+      scene.add(screenLight);
+
+      const leftSpot = new THREE.PointLight(0x00e5ff, 6, 36);
+      leftSpot.position.set(-12, 9, 6);
+      scene.add(leftSpot);
+
+      const rightSpot = new THREE.PointLight(0xff2e93, 6, 36);
+      rightSpot.position.set(12, 9, 6);
+      scene.add(rightSpot);
+
+      // Auditorium Floor with golden aisle carpet
+      const floorGeo = new THREE.PlaneGeometry(46, 60);
+      const floorMat = new THREE.MeshStandardMaterial({
+        color: 0x090812,
+        roughness: 0.35,
+        metalness: 0.45,
+      });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.set(0, -0.5, 4);
+      scene.add(floor);
+
+      const aisleGeo = new THREE.PlaneGeometry(3.4, 46);
+      const aisleMat = new THREE.MeshStandardMaterial({
+        color: 0x590d22,
+        roughness: 0.65,
+        metalness: 0.15,
+        emissive: 0x1a030a,
+      });
+      const aisle = new THREE.Mesh(aisleGeo, aisleMat);
+      aisle.rotation.x = -Math.PI / 2;
+      aisle.position.set(0, -0.47, 4);
+      scene.add(aisle);
+
+      // Glowing Aisle LED Strips
+      const aisleLights = [];
+      for (let z = -8; z <= 22; z += 2.2) {
+        const stripGeo = new THREE.BoxGeometry(0.18, 0.08, 0.9);
+        const stripMat = new THREE.MeshBasicMaterial({ color: 0xf5c542 });
+        const leftStrip = new THREE.Mesh(stripGeo, stripMat.clone());
+        leftStrip.position.set(-1.85, -0.42, z);
+        const rightStrip = new THREE.Mesh(stripGeo, stripMat.clone());
+        rightStrip.position.set(1.85, -0.42, z);
+        scene.add(leftStrip, rightStrip);
+        aisleLights.push(leftStrip, rightStrip);
+      }
+
+      // Giant Curved 3D Cinema Screen
+      const screenTexture = new THREE.CanvasTexture(screenCanvas);
+      screenTexture.colorSpace = THREE.SRGBColorSpace;
+
+      const screenGeo = new THREE.CylinderGeometry(28, 28, 12.2, 48, 1, true, Math.PI * 0.82, Math.PI * 0.36);
+      const screenMat = new THREE.MeshBasicMaterial({
+        map: screenTexture,
+        side: THREE.DoubleSide,
+      });
+      const cinemaScreen = new THREE.Mesh(screenGeo, screenMat);
+      cinemaScreen.position.set(0, 6.2, 12);
+      cinemaScreen.rotation.y = 0;
+      scene.add(cinemaScreen);
+
+      // Proscenium Gold Arch Frame around the screen
+      const archGeo = new THREE.TorusGeometry(13.8, 0.32, 16, 64, Math.PI);
+      const archMat = new THREE.MeshStandardMaterial({
+        color: 0xf5c542,
+        metalness: 0.9,
+        roughness: 0.18,
+        emissive: 0x3b2804,
+      });
+      const arch = new THREE.Mesh(archGeo, archMat);
+      arch.position.set(0, 4.5, -14.5);
+      arch.scale.set(1.18, 0.85, 1);
+      scene.add(arch);
+
+      // 3D Parting Velvet Curtains (Left & Right Pleated Panels)
+      const curtainGroupLeft = new THREE.Group();
+      const curtainGroupRight = new THREE.Group();
+      const curtainMat = new THREE.MeshStandardMaterial({
+        color: 0x7b0d26,
+        roughness: 0.55,
+        metalness: 0.18,
+        emissive: 0x1e0209,
+      });
+
+      const pleatCount = 10;
+      for (let i = 0; i < pleatCount; i++) {
+        const pleatGeo = new THREE.CylinderGeometry(0.55, 0.65, 14.5, 16);
+        const pLeft = new THREE.Mesh(pleatGeo, curtainMat);
+        pLeft.position.set(-10.5 + i * 1.1, 6.2, -13.6);
+        curtainGroupLeft.add(pLeft);
+
+        const pRight = new THREE.Mesh(pleatGeo, curtainMat);
+        pRight.position.set(10.5 - i * 1.1, 6.2, -13.6);
+        curtainGroupRight.add(pRight);
+      }
+      scene.add(curtainGroupLeft, curtainGroupRight);
+
+      // Tiered 3D Cinema Seats
+      const seatMat = new THREE.MeshStandardMaterial({
+        color: 0x9e1932,
+        roughness: 0.45,
+        metalness: 0.15,
+      });
+      const seatTrimMat = new THREE.MeshStandardMaterial({
+        color: 0xf5c542,
+        metalness: 0.85,
+        roughness: 0.25,
+      });
+
+      const seatGeo = new THREE.BoxGeometry(1.15, 1.35, 0.95);
+      const headrestGeo = new THREE.BoxGeometry(0.95, 0.25, 0.25);
+
+      for (let row = 0; row < 5; row++) {
+        const zPos = -4 + row * 4.2;
+        const yPos = row * 0.65;
+        for (let col = -6; col <= 6; col++) {
+          if (Math.abs(col) <= 1) continue; // Keep center golden aisle open
+          const xPos = col * 1.55;
+          const seat = new THREE.Mesh(seatGeo, seatMat);
+          seat.position.set(xPos, yPos + 0.35, zPos);
+          const trim = new THREE.Mesh(headrestGeo, seatTrimMat);
+          trim.position.set(xPos, yPos + 1.1, zPos + 0.25);
+          scene.add(seat, trim);
+        }
+      }
+
+      // Volumetric Projector Beam Cone from Overhead Booth
+      const beamGeo = new THREE.ConeGeometry(11.5, 36, 32, 1, true);
+      const beamMat = new THREE.MeshBasicMaterial({
+        color: 0x00e5ff,
+        transparent: true,
+        opacity: 0.085,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const projectorBeam = new THREE.Mesh(beamGeo, beamMat);
+      projectorBeam.position.set(0, 9.2, 2);
+      projectorBeam.rotation.x = Math.PI / 2 + 0.16;
+      scene.add(projectorBeam);
+
+      // 1,200 Floating 3D Prismatic Dust Particles
+      const particleCount = 1200;
+      const pPositions = new Float32Array(particleCount * 3);
+      const pColors = new Float32Array(particleCount * 3);
+      const colorChoices = [
+        new THREE.Color(0xf5c542),
+        new THREE.Color(0x00e5ff),
+        new THREE.Color(0xff2e93),
+        new THREE.Color(0x06d6a0),
+        new THREE.Color(0xffffff),
+      ];
+
+      for (let i = 0; i < particleCount; i++) {
+        pPositions[i * 3] = (Math.random() - 0.5) * 36;
+        pPositions[i * 3 + 1] = Math.random() * 16 - 0.5;
+        pPositions[i * 3 + 2] = (Math.random() - 0.5) * 44;
+        const c = colorChoices[i % colorChoices.length];
+        pColors[i * 3] = c.r;
+        pColors[i * 3 + 1] = c.g;
+        pColors[i * 3 + 2] = c.b;
+      }
+
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+      pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+
+      const pMat = new THREE.PointsMaterial({
+        size: 0.18,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.88,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const dustPoints = new THREE.Points(pGeo, pMat);
+      scene.add(dustPoints);
+
+      // Interactive Mouse Parallax & Replay State
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      let introStart = performance.now();
+      document.getElementById('replayBtn').addEventListener('click', () => {
+        introStart = performance.now();
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const elapsed = (now - introStart) / 1000;
+        const globalTime = now / 1000;
+
+        // 1. Update dynamic screen frame
+        drawCinemaScreenFrame(globalTime);
+        screenTexture.needsUpdate = true;
+
+        // 2. Smooth curtain parting animation (0s -> 3.6s)
+        const openProgress = Math.min(1, elapsed / 3.6);
+        const eased = 1 - Math.pow(1 - openProgress, 3);
+        curtainGroupLeft.position.x = -eased * 11.5;
+        curtainGroupRight.position.x = eased * 11.5;
+
+        // 3. Camera cinematic glide down center aisle + mouse parallax
+        const glide = Math.min(1, elapsed / 5.0);
+        const glideEase = 1 - Math.pow(1 - glide, 3);
+        const targetZ = 27 - glideEase * 17.5;
+        const targetY = 5.4 - glideEase * 1.1 + mouseY * -0.9;
+        const targetX = mouseX * 2.4;
+
+        camera.position.x += (targetX - camera.position.x) * 0.06;
+        camera.position.y += (targetY - camera.position.y) * 0.06;
+        camera.position.z += (targetZ - camera.position.z) * 0.06;
+        camera.lookAt(mouseX * 0.8, 5.8 - mouseY * 0.5, -14);
+
+        // 4. Dynamic prism colors on lights, beam, and aisle strips
+        const hue = (globalTime * 0.09) % 1;
+        screenLight.color.setHSL(hue, 0.9, 0.6);
+        beamMat.color.setHSL((hue + 0.15) % 1, 0.95, 0.62);
+        leftSpot.color.setHSL((hue + 0.35) % 1, 0.95, 0.55);
+        rightSpot.color.setHSL((hue + 0.7) % 1, 0.95, 0.55);
+
+        aisleLights.forEach((strip, idx) => {
+          strip.material.color.setHSL((hue + idx * 0.04) % 1, 0.95, 0.6);
+        });
+
+        // 5. Float particles gently
+        dustPoints.rotation.y = globalTime * 0.04;
+        dustPoints.position.y = Math.sin(globalTime * 0.7) * 0.35;
+
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(animate);
+
+      // Pure 2D/3D Perspective Canvas Fallback if Three.js CDN is unreachable
+      function runCanvas3DFallback() {
+        const c = document.createElement('canvas');
+        c.style.width = '100%';
+        c.style.height = '100%';
+        container.appendChild(c);
+        const ctx = c.getContext('2d');
+        let start = performance.now();
+        document.getElementById('replayBtn').addEventListener('click', () => {
+          start = performance.now();
+        });
+
+        function renderFallback(now) {
+          c.width = window.innerWidth;
+          c.height = window.innerHeight;
+          const w = c.width, h = c.height;
+          const t = now / 1000;
+          const elapsed = (now - start) / 1000;
+
+          ctx.fillStyle = '#030308';
+          ctx.fillRect(0, 0, w, h);
+
+          drawCinemaScreenFrame(t);
+          const sw = Math.min(w * 0.78, 920);
+          const sh = sw * 0.5;
+          const sx = (w - sw) / 2;
+          const sy = (h - sh) / 2 - 20;
+
+          // Perspective glow & screen draw
+          ctx.save();
+          ctx.shadowColor = `hsl(${(t * 45) % 360}, 95%, 60%)`;
+          ctx.shadowBlur = 45;
+          ctx.drawImage(screenCanvas, sx, sy, sw, sh);
+          ctx.restore();
+
+          // Animated curtains
+          const open = Math.min(1, elapsed / 3.5);
+          const curtainW = (w * 0.52) * (1 - open * 0.88);
+          const cGradL = ctx.createLinearGradient(0, 0, curtainW, 0);
+          cGradL.addColorStop(0, '#3a0411');
+          cGradL.addColorStop(0.5, '#8b0e2d');
+          cGradL.addColorStop(1, '#4d0618');
+          ctx.fillStyle = cGradL;
+          ctx.fillRect(0, 0, curtainW, h);
+          ctx.fillRect(w - curtainW, 0, curtainW, h);
+
+          requestAnimationFrame(renderFallback);
+        }
+        requestAnimationFrame(renderFallback);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}My Tickets — Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+  .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .page-head h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, #fff5cc, #f5c542, #00e5ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .tickets-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.4rem;
+  }
+
+  .ticket-item {
+    padding: 1.5rem;
+    border-radius: 20px;
+    background: rgba(14, 16, 32, 0.88);
+    border: 1px solid rgba(245, 197, 66, 0.28);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+    transition: transform 0.22s ease, border-color 0.22s ease;
+  }
+
+  .ticket-item:hover {
+    transform: translateY(-4px);
+    border-color: var(--cyan);
+  }
+
+  .ticket-id {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+
+  .ticket-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    margin: 0.35rem 0;
+    color: #fff;
+  }
+
+  .ticket-meta {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+    margin-bottom: 1rem;
+  }
+
+  .ticket-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.85rem;
+    border-top: 1px dashed rgba(255, 255, 255, 0.14);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>My Reserved Tickets</h1>
+    <p style="color:var(--text-muted); font-size:0.92rem;">All your Movie Magic bookings stored in Amazon DynamoDB.</p>
+  </div>
+  <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+    {% if aws_connected and sns_configured %}
+      <button type="button" id="snsSubscribeBtn" class="btn-secondary">Enable SNS Email Alerts</button>
+    {% endif %}
+    <a href="{{ url_for('movies') }}" class="btn-primary">Book New Ticket &rarr;</a>
+  </div>
+</div>
+
+{% if bookings %}
+  <div class="tickets-list">
+    {% for b in bookings %}
+      <article class="ticket-item">
+        <div class="ticket-id">{{ b.booking_id }} &bull; {{ b.status }}</div>
+        <h2 class="ticket-title">{{ b.movie_title }}</h2>
+        <div class="ticket-meta">
+          <div><strong>Theater:</strong> {{ b.theater_name }} ({{ b.location }})</div>
+          <div><strong>Showtime:</strong> {{ b.showtime }} &bull; {{ b.format }}</div>
+          <div><strong>Seats:</strong> <span style="color:var(--emerald); font-weight:700;">{{ b.seats | join(', ') }}</span></div>
+        </div>
+        <div class="ticket-foot">
+          <strong style="color:var(--gold); font-size:1.1rem;">&#8377;{{ "%.2f"|format(b.total_amount) }}</strong>
+          <a href="{{ url_for('booking_confirmation', booking_id=b.booking_id) }}" class="btn-secondary">View Pass</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="glass-card" style="padding:3rem 1.5rem; text-align:center;">
+    <h2 style="font-family:'Cinzel', serif; color:var(--gold); margin-bottom:0.5rem;">No Tickets Booked Yet</h2>
+    <p style="color:var(--text-muted); margin-bottom:1.4rem;">Explore our IMAX &amp; Dolby Atmos showtimes and reserve your first seat!</p>
+    <a href="{{ url_for('movies') }}" class="btn-primary">Browse Movies</a>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const snsBtn = document.getElementById('snsSubscribeBtn');
+  if (snsBtn) {
+    snsBtn.addEventListener('click', async () => {
+      snsBtn.disabled = true;
+      snsBtn.textContent = 'Subscribing...';
+      try {
+        const res = await fetch('{{ url_for("api_subscribe_sns") }}', { method: 'POST' });
+        const data = await res.json();
+        alert(data.message);
+      } catch (e) {
+        alert('Could not subscribe right now.');
+      } finally {
+        snsBtn.disabled = false;
+        snsBtn.textContent = 'Enable SNS Email Alerts';
+      }
+    });
+  }
+</script>
+{% endblock %}

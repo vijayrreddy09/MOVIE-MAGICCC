@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to Movie Magic — 3D VIP Stage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #04030a;
+      color: #f8f9fc;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    #magic-3d-stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .stage-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, transparent 48%, rgba(3, 2, 10, 0.78) 100%);
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      padding: 1.15rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .vip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      background: rgba(10, 12, 26, 0.68);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(245, 197, 66, 0.4);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fff2be;
+      box-shadow: 0 0 28px rgba(245, 197, 66, 0.25);
+    }
+
+    .vip-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #06d6a0;
+      box-shadow: 0 0 12px #06d6a0;
+    }
+
+    .console-dock {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: min(94vw, 900px);
+      padding: 1.2rem 1.6rem;
+      border-radius: 24px;
+      background: rgba(9, 10, 24, 0.7);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(0, 229, 255, 0.34);
+      box-shadow:
+        0 26px 80px rgba(0, 0, 0, 0.8),
+        0 0 46px rgba(255, 46, 147, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      animation: riseUp 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes riseUp {
+      from { opacity: 0; transform: translate(-50%, 34px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .dock-text h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.22rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, #fff5cc, #f5c542, #00e5ff, #ff2e93, #06d6a0);
+      background-size: 260% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: chromaText 4.5s linear infinite;
+    }
+
+    @keyframes chromaText {
+      to { background-position: 260% center; }
+    }
+
+    .dock-text p {
+      font-size: 0.86rem;
+      color: #b4bedb;
+      margin-top: 0.22rem;
+    }
+
+    .dock-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-launch {
+      padding: 0.82rem 1.6rem;
+      border-radius: 14px;
+      border: none;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #06060e;
+      background: linear-gradient(135deg, #fff1a6, #f5c542, #ff9f1c);
+      box-shadow: 0 10px 30px rgba(245, 197, 66, 0.45);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .btn-launch:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 40px rgba(245, 197, 66, 0.68);
+    }
+
+    .btn-alt {
+      padding: 0.78rem 1.2rem;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      background: rgba(0, 229, 255, 0.12);
+      color: #e2fcff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .btn-alt:hover {
+      background: rgba(0, 229, 255, 0.24);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div id="magic-3d-stage"></div>
+  <div class="stage-vignette"></div>
+
+  <header class="top-bar">
+    <div class="vip-pill">
+      <span class="vip-dot"></span>
+      AUTHENTICATED &bull; WELCOME, {{ current_user.full_name | upper }}
+    </div>
+    <div class="vip-pill" style="border-color: rgba(0, 229, 255, 0.35); color: #cffaff;">
+      PREFERRED CITY: {{ current_user.preferred_location | upper }}
+    </div>
+  </header>
+
+  <section class="console-dock">
+    <div class="dock-text">
+      <h1>WELCOME TO MOVIE MAGIC</h1>
+      <p>Login successful! Your 3D cinema portal is live &mdash; choose a blockbuster and pick your seats.</p>
+    </div>
+    <div class="dock-actions">
+      <button type="button" id="burstBtn" class="btn-alt">Trigger 3D Burst</button>
+      <a href="{{ url_for('my_bookings') }}" class="btn-alt">My Tickets</a>
+      <a href="{{ next_url }}" class="btn-launch">Explore Movies &rarr;</a>
+    </div>
+  </section>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    (function () {
+      const USER_NAME = {{ current_user.full_name | tojson }};
+      const container = document.getElementById('magic-3d-stage');
+
+      // High-res live texture for the 3D Holographic Marquee Stage:
+      // Every frame renders fresh prismatic waves, particles, and "WELCOME TO MOVIE MAGIC"
+      const billboardCanvas = document.createElement('canvas');
+      billboardCanvas.width = 1400;
+      billboardCanvas.height = 700;
+      const bctx = billboardCanvas.getContext('2d');
+
+      function drawMagicBillboard(t) {
+        const w = billboardCanvas.width;
+        const h = billboardCanvas.height;
+        const hueA = (t * 42) % 360;
+        const hueB = (hueA + 95) % 360;
+        const hueC = (hueA + 205) % 360;
+
+        // Deep jewel aurora background
+        const bg = bctx.createRadialGradient(
+          w * (0.5 + 0.18 * Math.sin(t * 0.8)),
+          h * (0.48 + 0.12 * Math.cos(t * 0.6)),
+          40,
+          w / 2,
+          h / 2,
+          w * 0.72
+        );
+        bg.addColorStop(0, `hsla(${hueB}, 85%, 24%, 1)`);
+        bg.addColorStop(0.5, `hsla(${hueA}, 78%, 12%, 1)`);
+        bg.addColorStop(1, `hsla(${hueC}, 82%, 7%, 1)`);
+        bctx.fillStyle = bg;
+        bctx.fillRect(0, 0, w, h);
+
+        // Rotating cosmic light rays
+        bctx.save();
+        bctx.translate(w / 2, h / 2);
+        for (let i = 0; i < 16; i++) {
+          const angle = (i / 16) * Math.PI * 2 + t * 0.25;
+          bctx.save();
+          bctx.rotate(angle);
+          const rayGrad = bctx.createLinearGradient(0, 0, w * 0.55, 0);
+          rayGrad.addColorStop(0, `hsla(${(hueA + i * 24) % 360}, 95%, 65%, 0.18)`);
+          rayGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          bctx.fillStyle = rayGrad;
+          bctx.beginPath();
+          bctx.moveTo(0, -10);
+          bctx.lineTo(w * 0.55, -36);
+          bctx.lineTo(w * 0.55, 36);
+          bctx.lineTo(0, 10);
+          bctx.closePath();
+          bctx.fill();
+          bctx.restore();
+        }
+        bctx.restore();
+
+        // Holographic horizon grid inside billboard
+        bctx.strokeStyle = `hsla(${hueC}, 95%, 65%, 0.22)`;
+        bctx.lineWidth = 2;
+        for (let y = h * 0.68; y < h; y += 26) {
+          bctx.beginPath();
+          bctx.moveTo(30, y);
+          bctx.lineTo(w - 30, y);
+          bctx.stroke();
+        }
+
+        // Floating sparkles
+        for (let s = 0; s < 36; s++) {
+          const sx = ((s * 197 + t * 80) % (w - 80)) + 40;
+          const sy = ((s * 113 + Math.sin(t * 1.4 + s) * 60 + h) % (h - 80)) + 40;
+          const r = 1.8 + Math.abs(Math.sin(t * 3 + s)) * 3;
+          bctx.fillStyle = `hsla(${(hueA + s * 30) % 360}, 100%, 78%, 0.8)`;
+          bctx.beginPath();
+          bctx.arc(sx, sy, r, 0, Math.PI * 2);
+          bctx.fill();
+        }
+
+        // VIP Eyebrow
+        bctx.textAlign = 'center';
+        bctx.textBaseline = 'middle';
+        bctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
+        bctx.fillStyle = `hsla(${(hueA + 55) % 360}, 100%, 82%, 0.95)`;
+        bctx.fillText(`LOGIN SUCCESSFUL  •  VIP PASS: ${USER_NAME.toUpperCase()}`, w / 2, h / 2 - 125);
+
+        // 3D Extruded "WELCOME TO MOVIE MAGIC"
+        bctx.font = '900 78px "Cinzel", Georgia, serif';
+        for (let d = 10; d >= 1; d--) {
+          bctx.fillStyle = `rgba(6, 4, 18, ${0.14 * (11 - d)})`;
+          bctx.fillText('WELCOME TO MOVIE MAGIC', w / 2 + d * 1.6, h / 2 + d * 2.0);
+        }
+
+        const textGrad = bctx.createLinearGradient(w * 0.12, h / 2 - 40, w * 0.88, h / 2 + 40);
+        textGrad.addColorStop(0, '#fff9db');
+        textGrad.addColorStop(0.24, '#f5c542');
+        textGrad.addColorStop(0.5, '#00e5ff');
+        textGrad.addColorStop(0.76, '#ff2e93');
+        textGrad.addColorStop(1, '#06d6a0');
+
+        bctx.shadowColor = `hsla(${hueB}, 100%, 62%, 0.92)`;
+        bctx.shadowBlur = 36;
+        bctx.fillStyle = textGrad;
+        bctx.fillText('WELCOME TO MOVIE MAGIC', w / 2, h / 2);
+        bctx.shadowBlur = 0;
+
+        bctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+        bctx.fillStyle = 'rgba(235, 245, 255, 0.92)';
+        bctx.fillText('YOUR CLOUD SEAT CONCIERGE IS READY  •  SHOWTIME AWAITS', w / 2, h / 2 + 112);
+
+        // Neon Chromatic Frame
+        const frameGrad = bctx.createLinearGradient(0, 0, w, h);
+        frameGrad.addColorStop(0, '#f5c542');
+        frameGrad.addColorStop(0.33, '#ff2e93');
+        frameGrad.addColorStop(0.66, '#00e5ff');
+        frameGrad.addColorStop(1, '#06d6a0');
+        bctx.strokeStyle = frameGrad;
+        bctx.lineWidth = 12;
+        bctx.strokeRect(18, 18, w - 36, h - 36);
+      }
+
+      if (typeof window.THREE === 'undefined') {
+        runCanvasFallback();
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // THREE.JS 3D CELEBRATION STAGE
+      // -----------------------------------------------------------------------
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x04030a);
+      scene.fog = new THREE.FogExp2(0x04030a, 0.025);
+
+      const camera = new THREE.PerspectiveCamera(
+        55,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        150
+      );
+      camera.position.set(0, 1.8, 22);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+      container.appendChild(renderer.domElement);
+
+      // Lights
+      scene.add(new THREE.AmbientLight(0x3a2f63, 1.5));
+      const keyLight = new THREE.PointLight(0xf5c542, 10, 50);
+      keyLight.position.set(0, 6, 12);
+      scene.add(keyLight);
+
+      const cyanLight = new THREE.PointLight(0x00e5ff, 8, 45);
+      cyanLight.position.set(-14, 3, 8);
+      scene.add(cyanLight);
+
+      const magentaLight = new THREE.PointLight(0xff2e93, 8, 45);
+      magentaLight.position.set(14, 3, 8);
+      scene.add(magentaLight);
+
+      // Curved 3D Holographic Centerpiece Billboard
+      const tex = new THREE.CanvasTexture(billboardCanvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const stageGeo = new THREE.CylinderGeometry(18, 18, 9.2, 48, 1, true, Math.PI * 0.78, Math.PI * 0.44);
+      const stageMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+      const stageMesh = new THREE.Mesh(stageGeo, stageMat);
+      stageMesh.position.set(0, 1.8, 14);
+      scene.add(stageMesh);
+
+      // Reflective Obsidian Stage Pedestal
+      const pedestalGeo = new THREE.CylinderGeometry(11, 13, 0.8, 64);
+      const pedestalMat = new THREE.MeshStandardMaterial({
+        color: 0x0b0b1a,
+        metalness: 0.85,
+        roughness: 0.18,
+      });
+      const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
+      pedestal.position.set(0, -3.5, 0);
+      scene.add(pedestal);
+
+      // Glowing Halo Rings around stage
+      const haloRings = [];
+      const ringColors = [0xf5c542, 0x00e5ff, 0xff2e93, 0x06d6a0];
+      for (let i = 0; i < 4; i++) {
+        const ringGeo = new THREE.TorusGeometry(8.5 + i * 2.2, 0.09, 16, 100);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: ringColors[i],
+          transparent: true,
+          opacity: 0.7,
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.position.set(0, 1.4, -2);
+        ring.rotation.x = Math.PI * (0.35 + i * 0.12);
+        ring.rotation.y = i * 0.5;
+        scene.add(ring);
+        haloRings.push(ring);
+      }
+
+      // 3D Golden Film Reels (Left & Right)
+      function createFilmReel(xPos) {
+        const group = new THREE.Group();
+        const goldMat = new THREE.MeshStandardMaterial({
+          color: 0xf5c542,
+          metalness: 0.92,
+          roughness: 0.16,
+          emissive: 0x3b2600,
+        });
+        const outer = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.22, 16, 48), goldMat);
+        const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.5, 24), goldMat);
+        inner.rotation.x = Math.PI / 2;
+        group.add(outer, inner);
+
+        for (let s = 0; s < 5; s++) {
+          const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.9, 0.18), goldMat);
+          spoke.rotation.z = (s / 5) * Math.PI;
+          group.add(spoke);
+        }
+        group.position.set(xPos, 2.2, 1.5);
+        return group;
+      }
+
+      const leftReel = createFilmReel(-11.2);
+      const rightReel = createFilmReel(11.2);
+      scene.add(leftReel, rightReel);
+
+      // Orbiting 3D Crystalline Prisms
+      const crystals = [];
+      const crystalGeo = new THREE.OctahedronGeometry(0.75, 0);
+      for (let i = 0; i < 14; i++) {
+        const cMat = new THREE.MeshStandardMaterial({
+          color: ringColors[i % ringColors.length],
+          metalness: 0.8,
+          roughness: 0.12,
+          emissive: ringColors[i % ringColors.length],
+          emissiveIntensity: 0.35,
+        });
+        const mesh = new THREE.Mesh(crystalGeo, cMat);
+        const angle = (i / 14) * Math.PI * 2;
+        mesh.userData = {
+          angle,
+          radius: 10.5 + (i % 3) * 2.5,
+          yBase: (Math.random() - 0.5) * 6 + 1.5,
+          speed: 0.35 + (i % 4) * 0.12,
+        };
+        scene.add(mesh);
+        crystals.push(mesh);
+      }
+
+      // 1,600 Celebration 3D Firework Particles
+      const count = 1600;
+      const positions = new Float32Array(count * 3);
+      const velocities = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+      const palette = [
+        new THREE.Color(0xf5c542),
+        new THREE.Color(0x00e5ff),
+        new THREE.Color(0xff2e93),
+        new THREE.Color(0x06d6a0),
+        new THREE.Color(0xffffff),
+      ];
+
+      function triggerFireworkBurst() {
+        for (let i = 0; i < count; i++) {
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          const speed = 0.08 + Math.random() * 0.28;
+          positions[i * 3] = (Math.random() - 0.5) * 2;
+          positions[i * 3 + 1] = 1.5 + (Math.random() - 0.5) * 2;
+          positions[i * 3 + 2] = -2 + (Math.random() - 0.5) * 2;
+
+          velocities[i * 3] = Math.sin(phi) * Math.cos(theta) * speed;
+          velocities[i * 3 + 1] = Math.cos(phi) * speed;
+          velocities[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * speed;
+
+          const col = palette[i % palette.length];
+          colors[i * 3] = col.r;
+          colors[i * 3 + 1] = col.g;
+          colors[i * 3 + 2] = col.b;
+        }
+      }
+      triggerFireworkBurst();
+
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const pMat = new THREE.PointsMaterial({
+        size: 0.22,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const fireworks = new THREE.Points(pGeo, pMat);
+      scene.add(fireworks);
+
+      document.getElementById('burstBtn').addEventListener('click', () => {
+        triggerFireworkBurst();
+        pGeo.attributes.position.needsUpdate = true;
+      });
+
+      let mx = 0, my = 0;
+      window.addEventListener('mousemove', (e) => {
+        mx = (e.clientX / window.innerWidth - 0.5) * 2;
+        my = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const t = now / 1000;
+
+        drawMagicBillboard(t);
+        tex.needsUpdate = true;
+
+        // Smooth camera float + mouse parallax
+        camera.position.x += (mx * 4.5 - camera.position.x) * 0.05;
+        camera.position.y += (1.8 - my * 2.2 - camera.position.y) * 0.05;
+        camera.position.z = 21 + Math.sin(t * 0.6) * 1.4;
+        camera.lookAt(0, 1.4, -2);
+
+        // Rotate reels & halo rings
+        leftReel.rotation.z = t * 1.1;
+        leftReel.rotation.y = Math.sin(t * 0.8) * 0.45;
+        rightReel.rotation.z = -t * 1.1;
+        rightReel.rotation.y = -Math.sin(t * 0.8) * 0.45;
+
+        haloRings.forEach((ring, idx) => {
+          ring.rotation.z += 0.008 * (idx % 2 === 0 ? 1 : -1);
+          ring.rotation.x += 0.003 * (idx + 1);
+          ring.material.color.setHSL(((t * 0.12) + idx * 0.22) % 1, 0.95, 0.62);
+        });
+
+        // Orbit crystals
+        crystals.forEach((c) => {
+          const d = c.userData;
+          const a = d.angle + t * d.speed;
+          c.position.set(Math.cos(a) * d.radius, d.yBase + Math.sin(t * 1.5 + d.angle) * 0.8, Math.sin(a) * d.radius * 0.65 - 2);
+          c.rotation.x += 0.02;
+          c.rotation.y += 0.03;
+        });
+
+        // Update firework particles with gentle swirl & gravity
+        const posArr = pGeo.attributes.position.array;
+        for (let i = 0; i < count; i++) {
+          const ix = i * 3;
+          posArr[ix] += velocities[ix];
+          posArr[ix + 1] += velocities[ix + 1];
+          posArr[ix + 2] += velocities[ix + 2];
+
+          velocities[ix] *= 0.992;
+          velocities[ix + 1] = velocities[ix + 1] * 0.992 - 0.0008;
+          velocities[ix + 2] *= 0.992;
+
+          // Respawn particles gently into swirling orbit when settled
+          if (Math.abs(posArr[ix]) > 24 || posArr[ix + 1] < -8) {
+            const ang = Math.random() * Math.PI * 2;
+            posArr[ix] = Math.cos(ang) * 4;
+            posArr[ix + 1] = 1.5 + (Math.random() - 0.5) * 3;
+            posArr[ix + 2] = Math.sin(ang) * 4 - 2;
+            velocities[ix] = Math.cos(ang) * (0.04 + Math.random() * 0.1);
+            velocities[ix + 1] = (Math.random() - 0.3) * 0.12;
+            velocities[ix + 2] = Math.sin(ang) * (0.04 + Math.random() * 0.1);
+          }
+        }
+        pGeo.attributes.position.needsUpdate = true;
+
+        // Cycle key light hue
+        keyLight.color.setHSL((t * 0.1) % 1, 0.9, 0.62);
+
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(animate);
+
+      function runCanvasFallback() {
+        const c = document.createElement('canvas');
+        c.style.width = '100%';
+        c.style.height = '100%';
+        container.appendChild(c);
+        const ctx = c.getContext('2d');
+        function loop(now) {
+          c.width = window.innerWidth;
+          c.height = window.innerHeight;
+          const t = now / 1000;
+          ctx.fillStyle = '#04030a';
+          ctx.fillRect(0, 0, c.width, c.height);
+          drawMagicBillboard(t);
+          const sw = Math.min(c.width * 0.84, 980);
+          const sh = sw * 0.5;
+          ctx.drawImage(billboardCanvas, (c.width - sw) / 2, (c.height - sh) / 2 - 20, sw, sh);
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      }
+    })();
+  </script>
+</body>
+</html>

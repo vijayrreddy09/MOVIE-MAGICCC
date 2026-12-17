@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Create Account — Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-stage {
+    min-height: calc(100vh - 180px);
+    display: grid;
+    place-items: center;
+    perspective: 1400px;
+    padding: 1.5rem 0;
+  }
+
+  .auth-card-3d {
+    width: 100%;
+    max-width: 520px;
+    padding: 2.3rem 2.2rem;
+    position: relative;
+    border-radius: 24px;
+    background: linear-gradient(155deg, rgba(20, 22, 42, 0.88), rgba(9, 10, 20, 0.94));
+    border: 1px solid rgba(0, 229, 255, 0.32);
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.72),
+      0 0 45px rgba(255, 46, 147, 0.14);
+    transform-style: preserve-3d;
+    transition: transform 0.18s ease-out;
+  }
+
+  .auth-card-3d::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 25px;
+    background: linear-gradient(120deg, #00e5ff, #ff2e93, #f5c542, #06d6a0, #00e5ff);
+    background-size: 300% 300%;
+    z-index: -1;
+    opacity: 0.42;
+    filter: blur(11px);
+    animation: borderGlow 8s linear infinite;
+  }
+
+  @keyframes borderGlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .auth-eyebrow {
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.45rem;
+  }
+
+  .auth-heading {
+    font-family: 'Cinzel', serif;
+    font-size: 1.85rem;
+    font-weight: 900;
+    margin-bottom: 0.45rem;
+    background: linear-gradient(90deg, #ffffff, #00e5ff, #f5c542);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .auth-sub {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .grid-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  @media (max-width: 580px) {
+    .grid-two { grid-template-columns: 1fr; }
+  }
+
+  .field-group { margin-bottom: 1.1rem; }
+
+  .field-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #dbe2f8;
+    margin-bottom: 0.4rem;
+  }
+
+  .field-input, .field-select {
+    width: 100%;
+    padding: 0.82rem 0.95rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(5, 6, 14, 0.76);
+    color: #fff;
+    font-size: 0.93rem;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .field-input:focus, .field-select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.2);
+  }
+
+  .sns-optin {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: rgba(0, 229, 255, 0.08);
+    border: 1px solid rgba(0, 229, 255, 0.24);
+    margin-bottom: 1.3rem;
+    font-size: 0.85rem;
+    color: #d5f6ff;
+    line-height: 1.45;
+  }
+
+  .sns-optin input {
+    margin-top: 0.2rem;
+    accent-color: var(--gold);
+    width: 16px;
+    height: 16px;
+  }
+
+  .auth-footer {
+    margin-top: 1.3rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .auth-footer a {
+    color: var(--cyan);
+    font-weight: 700;
+    text-decoration: none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-stage">
+  <div class="auth-card-3d" id="registerTilt">
+    <div class="auth-eyebrow">Cloud Cinema Membership</div>
+    <h1 class="auth-heading">Join Movie Magic</h1>
+    <p class="auth-sub">Create your profile stored securely in Amazon DynamoDB.</p>
+
+    <form method="POST" action="{{ url_for('register') }}">
+      <div class="grid-two">
+        <div class="field-group">
+          <label class="field-label" for="full_name">Full Name</label>
+          <input class="field-input" type="text" id="full_name" name="full_name" placeholder="Aarav Sharma" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="phone">Phone Number</label>
+          <input class="field-input" type="tel" id="phone" name="phone" placeholder="+91 98765 43210" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="email">Email Address</label>
+        <input class="field-input" type="email" id="email" name="email" placeholder="you@example.com" required />
+      </div>
+
+      <div class="grid-two">
+        <div class="field-group">
+          <label class="field-label" for="password">Password (min 6 chars)</label>
+          <input class="field-input" type="password" id="password" name="password" minlength="6" placeholder="••••••••" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="preferred_location">Preferred City</label>
+          <select class="field-select" id="preferred_location" name="preferred_location">
+            {% for loc in locations|default(['Mumbai', 'Bengaluru', 'Hyderabad', 'Delhi', 'Chennai', 'New York', 'London']) %}
+              <option value="{{ loc }}">{{ loc }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <label class="sns-optin">
+        <input type="checkbox" name="opt_in_sns" checked />
+        <span>Subscribe my email to <strong>Amazon SNS</strong> instant ticket confirmations &amp; premiere alerts.</span>
+      </label>
+
+      <button type="submit" class="btn-primary" style="width:100%; padding: 0.95rem; font-size: 1rem;">
+        Create Account &amp; Enter 3D Stage &rarr;
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already a member? <a href="{{ url_for('login') }}">Sign in here</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const card = document.getElementById('registerTilt');
+    if (!card) return;
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `rotateY(${x * 8}deg) rotateX(${y * -8}deg)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+  })();
+</script>
+{% endblock %}

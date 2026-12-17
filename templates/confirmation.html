@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed — {{ booking.booking_id }} | Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+  .confirm-stage {
+    min-height: calc(100vh - 200px);
+    display: grid;
+    place-items: center;
+    perspective: 1400px;
+    padding: 1.5rem 0;
+  }
+
+  .ticket-3d {
+    width: 100%;
+    max-width: 680px;
+    border-radius: 26px;
+    background: linear-gradient(145deg, rgba(22, 24, 48, 0.94), rgba(10, 11, 22, 0.97));
+    border: 1px solid rgba(245, 197, 66, 0.45);
+    box-shadow:
+      0 32px 90px rgba(0, 0, 0, 0.78),
+      0 0 60px rgba(245, 197, 66, 0.16);
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transition: transform 0.2s ease;
+  }
+
+  .ticket-banner {
+    padding: 1.8rem 2rem;
+    background: linear-gradient(120deg, rgba(245, 197, 66, 0.24), rgba(0, 229, 255, 0.2), rgba(255, 46, 147, 0.22));
+    border-bottom: 1px dashed rgba(245, 197, 66, 0.4);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .confirmed-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(6, 214, 160, 0.2);
+    border: 1px solid rgba(6, 214, 160, 0.55);
+    color: #9effe2;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .ticket-body {
+    padding: 2rem;
+  }
+
+  .ticket-movie {
+    font-family: 'Cinzel', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, #fff6d1, #f5c542, #00e5ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.35rem;
+  }
+
+  .details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1.15rem;
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .detail-label {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .detail-value {
+    font-weight: 800;
+    font-size: 1rem;
+    color: #fff;
+  }
+
+  .sns-box {
+    padding: 1rem 1.2rem;
+    border-radius: 14px;
+    background: rgba(0, 229, 255, 0.08);
+    border: 1px solid rgba(0, 229, 255, 0.28);
+    font-size: 0.88rem;
+    color: #d6faff;
+    margin-bottom: 1.6rem;
+    line-height: 1.5;
+  }
+
+  .ticket-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  @media print {
+    .navbar, footer, .ticket-actions, #ambient-bg-canvas, .aurora-overlay { display: none !important; }
+    body { background: #fff; color: #000; }
+    .ticket-3d { box-shadow: none; border: 2px solid #000; color: #000; background: #fff; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="confirm-stage">
+  <div class="ticket-3d" id="ticketPass">
+    <div class="ticket-banner">
+      <div>
+        <div style="font-size:0.75rem; font-weight:800; letter-spacing:0.14em; color:var(--gold);">MOVIE MAGIC DIGITAL PASS</div>
+        <div style="font-size:1.1rem; font-weight:800; color:#fff; margin-top:0.2rem;">{{ booking.booking_id }}</div>
+      </div>
+      <span class="confirmed-pill">&#10003; {{ booking.status }}</span>
+    </div>
+
+    <div class="ticket-body">
+      <h1 class="ticket-movie">{{ booking.movie_title }}</h1>
+      <div style="color:var(--text-muted); font-size:0.94rem;">
+        {{ booking.theater_name }} &bull; {{ booking.location }} &bull; {{ booking.format }}
+      </div>
+
+      <div class="details-grid">
+        <div>
+          <div class="detail-label">Guest Name</div>
+          <div class="detail-value">{{ booking.user_name }}</div>
+        </div>
+        <div>
+          <div class="detail-label">Showtime</div>
+          <div class="detail-value" style="color:var(--cyan);">{{ booking.showtime }}</div>
+        </div>
+        <div>
+          <div class="detail-label">Reserved Seats</div>
+          <div class="detail-value" style="color:var(--emerald);">{{ booking.seats | join(', ') }}</div>
+        </div>
+        <div>
+          <div class="detail-label">Total Paid</div>
+          <div class="detail-value" style="color:var(--gold);">&#8377;{{ "%.2f"|format(booking.total_amount) }}</div>
+        </div>
+      </div>
+
+      <div class="sns-box">
+        <strong>Amazon SNS Email Status:</strong> {{ booking.sns_status_message }}
+      </div>
+
+      <div class="ticket-actions">
+        <button type="button" onclick="window.print()" class="btn-primary">Print / Save PDF Ticket</button>
+        <a href="{{ url_for('my_bookings') }}" class="btn-secondary">View All My Tickets</a>
+        <a href="{{ url_for('movies') }}" class="btn-secondary">Book Another Movie</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const pass = document.getElementById('ticketPass');
+    if (!pass) return;
+    pass.addEventListener('mousemove', (e) => {
+      const r = pass.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      pass.style.transform = `rotateY(${x * 8}deg) rotateX(${y * -8}deg)`;
+    });
+    pass.addEventListener('mouseleave', () => {
+      pass.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+  })();
+</script>
+{% endblock %}

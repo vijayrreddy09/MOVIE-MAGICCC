@@ -1,0 +1,467 @@
+{% extends "base.html" %}
+{% block title %}Book Seats — {{ movie.title }} | Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+  .booking-layout {
+    display: grid;
+    grid-template-columns: 1.75fr 1fr;
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  @media (max-width: 980px) {
+    .booking-layout { grid-template-columns: 1fr; }
+  }
+
+  .auditorium-panel {
+    padding: 1.8rem;
+    border-radius: 24px;
+    background: rgba(11, 13, 27, 0.88);
+    border: 1px solid rgba(245, 197, 66, 0.25);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.65);
+    perspective: 1100px;
+  }
+
+  .movie-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  .movie-header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.7rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, #fff7d6, #f5c542, #00e5ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .showtime-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.8rem;
+  }
+
+  .st-btn {
+    padding: 0.52rem 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+    color: #dbe2fa;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+  }
+
+  .st-btn.active {
+    background: linear-gradient(135deg, #ffe082, #f5c542);
+    color: #070710;
+    border-color: transparent;
+    box-shadow: 0 0 22px rgba(245, 197, 66, 0.45);
+  }
+
+  /* 3D Curved Cinema Screen */
+  .screen-stage-3d {
+    transform: rotateX(-16deg);
+    margin: 0 auto 2.2rem;
+    max-width: 580px;
+    text-align: center;
+  }
+
+  .curved-screen {
+    height: 46px;
+    border-radius: 50% 50% 10px 10px / 100% 100% 12px 12px;
+    background: linear-gradient(90deg, #f5c542, #00e5ff, #ff2e93, #06d6a0, #f5c542);
+    background-size: 250% 100%;
+    animation: screenPulse 5s linear infinite;
+    box-shadow:
+      0 18px 46px rgba(0, 229, 255, 0.4),
+      0 0 24px rgba(245, 197, 66, 0.45);
+    display: grid;
+    place-items: center;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 0.88rem;
+    letter-spacing: 0.28em;
+    color: #06060d;
+  }
+
+  @keyframes screenPulse {
+    to { background-position: 250% 0%; }
+  }
+
+  /* 3D Tilted Seat Stadium */
+  .seat-stadium-3d {
+    transform: rotateX(10deg);
+    transform-style: preserve-3d;
+    display: flex;
+    flex-direction: column;
+    gap: 0.72rem;
+    align-items: center;
+    padding: 0.75rem 0;
+  }
+
+  .seat-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: nowrap;
+  }
+
+  .row-label {
+    width: 28px;
+    font-weight: 800;
+    font-size: 0.82rem;
+    color: var(--gold);
+    text-align: center;
+  }
+
+  .seats-cluster {
+    display: flex;
+    gap: 0.42rem;
+  }
+
+  .aisle-gap {
+    width: 18px;
+  }
+
+  .seat-btn {
+    width: 34px;
+    height: 32px;
+    border-radius: 9px 9px 5px 5px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #e6ecff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+    position: relative;
+  }
+
+  .seat-btn.tier-executive {
+    border-color: rgba(0, 229, 255, 0.4);
+    background: rgba(0, 229, 255, 0.1);
+  }
+
+  .seat-btn.tier-gold {
+    border-color: rgba(245, 197, 66, 0.45);
+    background: rgba(245, 197, 66, 0.12);
+  }
+
+  .seat-btn:not(:disabled):hover {
+    transform: translateY(-3px) scale(1.08);
+    box-shadow: 0 6px 18px rgba(0, 229, 255, 0.35);
+    border-color: var(--cyan);
+  }
+
+  .seat-btn.selected {
+    background: linear-gradient(135deg, #06d6a0, #00e5ff);
+    color: #05060d;
+    border-color: #fff;
+    box-shadow: 0 0 18px rgba(6, 214, 160, 0.7);
+    transform: translateY(-3px) scale(1.06);
+  }
+
+  .seat-btn.booked {
+    background: rgba(230, 57, 70, 0.22);
+    border-color: rgba(230, 57, 70, 0.35);
+    color: rgba(255, 180, 188, 0.45);
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .legend-box {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  /* Summary Sidebar */
+  .summary-panel {
+    padding: 1.75rem;
+    border-radius: 24px;
+    background: linear-gradient(160deg, rgba(19, 21, 42, 0.92), rgba(9, 10, 20, 0.95));
+    border: 1px solid rgba(0, 229, 255, 0.32);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.68);
+    position: sticky;
+    top: 90px;
+  }
+
+  .summary-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.3rem;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.9rem;
+  }
+
+  .summary-row span:first-child { color: var(--text-muted); }
+  .summary-row span:last-child { font-weight: 700; text-align: right; }
+
+  .selected-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.9rem 0;
+    min-height: 32px;
+  }
+
+  .sel-pill {
+    padding: 0.3rem 0.65rem;
+    border-radius: 8px;
+    background: rgba(6, 214, 160, 0.18);
+    border: 1px solid rgba(6, 214, 160, 0.45);
+    color: #b7ffea;
+    font-weight: 800;
+    font-size: 0.8rem;
+  }
+
+  .total-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1.1rem 0 1.3rem;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .total-amount {
+    color: var(--gold);
+    font-size: 1.45rem;
+  }
+
+  #bookStatus {
+    margin-top: 0.85rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    min-height: 20px;
+  }
+
+  @media (max-width: 640px) {
+    .auditorium-panel { padding: 1.1rem 0.7rem; overflow-x: auto; }
+    .seat-btn { width: 28px; height: 28px; font-size: 0.64rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-layout">
+  <section class="auditorium-panel">
+    <div class="movie-header">
+      <div>
+        <div style="font-size:0.78rem; font-weight:800; color:var(--cyan); letter-spacing:0.12em; text-transform:uppercase;">
+          {{ movie.genre }} &bull; {{ movie.format }} &bull; {{ movie.location }}
+        </div>
+        <h1>{{ movie.title }}</h1>
+        <div style="color:var(--text-muted); font-size:0.88rem; margin-top:0.2rem;">
+          {{ movie.theater_name }}
+        </div>
+      </div>
+      <a href="{{ url_for('movies') }}" class="btn-secondary">&larr; All Movies</a>
+    </div>
+
+    <div style="font-size:0.78rem; font-weight:800; color:var(--gold); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.55rem;">
+      Select Showtime
+    </div>
+    <div class="showtime-bar">
+      {% for st in showtimes %}
+        <a href="{{ url_for('book_movie', movie_id=movie.movie_id, showtime=st) }}"
+           class="st-btn {% if st == selected_showtime %}active{% endif %}">
+          {{ st }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <div class="screen-stage-3d">
+      <div class="curved-screen">IMAX 3D SCREEN THIS WAY</div>
+    </div>
+
+    <div class="seat-stadium-3d">
+      {% for row in seat_rows %}
+        <div class="seat-row">
+          <span class="row-label" title="{{ row.tier }} — ₹{{ row.price|int }}">{{ row.row_letter }}</span>
+          <div class="seats-cluster">
+            {% for seat in row.seats %}
+              {% if seat.number == 6 %}
+                <span class="aisle-gap"></span>
+              {% endif %}
+              <button
+                type="button"
+                class="seat-btn {% if seat.booked %}booked{% endif %} {% if row.tier == 'Executive' %}tier-executive{% elif row.tier == 'Royal Gold' %}tier-gold{% endif %}"
+                data-seat="{{ seat.id }}"
+                data-price="{{ seat.price }}"
+                data-tier="{{ seat.tier }}"
+                {% if seat.booked %}disabled{% endif %}
+                title="{{ seat.id }} ({{ seat.tier }}) - ₹{{ seat.price|int }}"
+              >
+                {{ seat.id }}
+              </button>
+            {% endfor %}
+          </div>
+          <span class="row-label">{{ row.row_letter }}</span>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="legend-box" style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.3);"></span>Classic (A-B) &#8377;{{ (movie.price)|int }}</span>
+      <span class="legend-item"><span class="legend-box" style="background:rgba(0,229,255,0.18); border:1px solid rgba(0,229,255,0.5);"></span>Executive (C-D) &#8377;{{ (movie.price * 1.25)|int }}</span>
+      <span class="legend-item"><span class="legend-box" style="background:rgba(245,197,66,0.2); border:1px solid rgba(245,197,66,0.55);"></span>Royal Gold (E-F) &#8377;{{ (movie.price * 1.6)|int }}</span>
+      <span class="legend-item"><span class="legend-box" style="background:linear-gradient(135deg,#06d6a0,#00e5ff);"></span>Selected</span>
+      <span class="legend-item"><span class="legend-box" style="background:rgba(230,57,70,0.35); border:1px solid rgba(230,57,70,0.5);"></span>Booked</span>
+    </div>
+  </section>
+
+  <aside class="summary-panel">
+    <h2 class="summary-title">Ticket Summary</h2>
+    <div class="summary-row"><span>Movie</span><span>{{ movie.title }}</span></div>
+    <div class="summary-row"><span>Theater</span><span>{{ movie.theater_name }}</span></div>
+    <div class="summary-row"><span>Showtime</span><span>{{ selected_showtime }}</span></div>
+    <div class="summary-row"><span>Guest</span><span>{{ current_user.full_name }}</span></div>
+
+    <div style="margin-top:0.9rem; font-size:0.8rem; color:var(--text-muted); font-weight:700;">SELECTED SEATS</div>
+    <div class="selected-pills" id="selectedPills">
+      <span style="color:var(--text-muted); font-size:0.85rem;">Tap available seats on the 3D map...</span>
+    </div>
+
+    <div class="total-line">
+      <span>Total Amount</span>
+      <span class="total-amount">&#8377;<span id="totalPrice">0</span></span>
+    </div>
+
+    <button type="button" id="confirmBookBtn" class="btn-primary" style="width:100%; padding:0.95rem; font-size:1rem;" disabled>
+      Confirm &amp; Book Tickets
+    </button>
+    <div id="bookStatus"></div>
+
+    <p style="margin-top:1rem; font-size:0.78rem; color:var(--text-muted); line-height:1.45;">
+      Confirmed tickets are saved in <strong>Amazon DynamoDB</strong> and dispatched via <strong>Amazon SNS</strong>.
+    </p>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const selectedMap = new Map();
+    const pillsEl = document.getElementById('selectedPills');
+    const totalEl = document.getElementById('totalPrice');
+    const confirmBtn = document.getElementById('confirmBookBtn');
+    const statusEl = document.getElementById('bookStatus');
+
+    function renderSummary() {
+      pillsEl.innerHTML = '';
+      if (selectedMap.size === 0) {
+        pillsEl.innerHTML = '<span style="color:var(--text-muted); font-size:0.85rem;">Tap available seats on the 3D map...</span>';
+        totalEl.textContent = '0';
+        confirmBtn.disabled = true;
+        return;
+      }
+
+      let total = 0;
+      const sorted = Array.from(selectedMap.keys()).sort();
+      sorted.forEach((seatId) => {
+        const info = selectedMap.get(seatId);
+        total += info.price;
+        const pill = document.createElement('span');
+        pill.className = 'sel-pill';
+        pill.textContent = `${seatId} (${info.tier})`;
+        pillsEl.appendChild(pill);
+      });
+
+      totalEl.textContent = Math.round(total).toLocaleString('en-IN');
+      confirmBtn.disabled = false;
+    }
+
+    document.querySelectorAll('.seat-btn:not(:disabled)').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const seatId = btn.dataset.seat;
+        const price = parseFloat(btn.dataset.price);
+        const tier = btn.dataset.tier;
+
+        if (selectedMap.has(seatId)) {
+          selectedMap.delete(seatId);
+          btn.classList.remove('selected');
+        } else {
+          selectedMap.set(seatId, { price, tier });
+          btn.classList.add('selected');
+        }
+        renderSummary();
+      });
+    });
+
+    confirmBtn.addEventListener('click', async () => {
+      if (selectedMap.size === 0) return;
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Reserving in Cloud...';
+      statusEl.style.color = '#00e5ff';
+      statusEl.textContent = 'Securing seats in DynamoDB & publishing SNS alert...';
+
+      try {
+        const resp = await fetch('{{ url_for("api_book") }}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            movie_id: {{ movie.movie_id | tojson }},
+            showtime: {{ selected_showtime | tojson }},
+            seats: Array.from(selectedMap.keys()),
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.success) {
+          statusEl.style.color = '#ff6b81';
+          statusEl.textContent = data.message || 'Booking failed.';
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = 'Confirm & Book Tickets';
+          return;
+        }
+        statusEl.style.color = '#06d6a0';
+        statusEl.textContent = 'Confirmed! Opening your 3D Golden Ticket...';
+        window.location.href = data.redirect_url;
+      } catch (err) {
+        statusEl.style.color = '#ff6b81';
+        statusEl.textContent = 'Network error while booking. Please retry.';
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = 'Confirm & Book Tickets';
+      }
+    });
+  })();
+</script>
+{% endblock %}
